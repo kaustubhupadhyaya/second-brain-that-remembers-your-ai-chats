@@ -805,7 +805,8 @@ const ENTITY_DIRS = {
   'personal-preferences': ['00_Inbox', 'entities'],
   'tier3-candidates': ['00_Inbox', 'entities'],
 };
-const BRAIN = 'C:\\Users\\Admin\\GitHub\\agent-config\\skills\\second-brain\\scripts\\brain.py';
+const BRAIN = process.env.SB_BRAIN ||
+  path.join(os.homedir(), 'GitHub', 'agent-config', 'skills', 'second-brain', 'scripts', 'brain.py');
 const PYTHON = process.env.SB_PYTHON || 'C:\\Python314\\python.exe';
 
 function shortSession(sessionKey) {

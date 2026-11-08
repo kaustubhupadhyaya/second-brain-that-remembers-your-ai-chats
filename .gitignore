@@ -5,3 +5,6 @@ logs/
 *.log
 .harvest_*
 *.exe
+.ruff_cache/
+.ua/
+brag-output/

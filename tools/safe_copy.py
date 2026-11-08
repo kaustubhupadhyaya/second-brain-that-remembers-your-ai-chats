@@ -42,7 +42,7 @@ DEFAULT_RATE = 20          # MB/s - a starting point, not a safety proof (see do
 CHUNK = 8 * 1024 * 1024
 WRITE_TIMEOUT = 15.0       # s - a chunk not done by then is a choke, not "slow"
 RESET_TASK = "SSD-Bridge-Reset"
-RESET_LOG = Path(r"C:\Users\Admin\SSDTools\reset_log.txt")
+RESET_LOG = Path.home() / "SSDTools" / "reset_log.txt"
 RESET_POLL_DEADLINE = 220  # s - above ssd_reset.ps1's ~160s worst case, below its 300s task limit
 MAX_RESETS = 2             # per run
 

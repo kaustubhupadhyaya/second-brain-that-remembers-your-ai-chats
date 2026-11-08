@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "requesterUsername": "fixture",
+  "requests": [
+    {
+      "message": {"text": "copilot fixture prompt: how do I read a file line by line?"},
+      "response": [
+        {"value": "Use a with block and iterate over the file object."}
+      ]
+    }
+  ]
+}

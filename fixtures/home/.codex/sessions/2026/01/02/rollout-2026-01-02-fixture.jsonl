@@ -1,0 +1,4 @@
+{"type":"session_meta","payload":{"id":"fixture-codex-session","timestamp":"2026-01-02T09:00:00","cwd":"C:\\fixture\\demo-project","originator":"fixture"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Write a Python function that reverses a list without using slicing."}]}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Swap items from both ends until the pointers meet. This is linear time and constant extra space."}]}}
+{"type":"event_msg","payload":{"type":"token_count","message":"ignored"}}

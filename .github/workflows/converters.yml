@@ -1,0 +1,46 @@
+name: converters
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  convert-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff==0.16.8
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Convert synthetic fixtures
+        env:
+          HOME: ${{ github.workspace }}/fixtures/home
+          APPDATA: ${{ github.workspace }}/fixtures/appdata
+          OUT: ${{ runner.temp }}/converted
+        run: |
+          set -euo pipefail
+          python tools/convert_codex.py --out "$OUT"
+          python tools/convert_claude.py code --out "$OUT"
+          python tools/convert_copilot_chat.py --out "$OUT"
+          python tools/convert_chatgpt.py fixtures/exports/chatgpt demo --out "$OUT/chatgpt"
+          python tools/convert_claude.py export fixtures/exports/claude demo --out "$OUT"
+          python tools/convert_gemini.py fixtures/exports/gemini --out "$OUT/gemini"
+          python tools/convert_warp.py --db fixtures/exports/warp/warp.sqlite --out "$OUT"
+
+      - name: Verify converter output
+        env:
+          OUT: ${{ runner.temp }}/converted
+        run: python fixtures/verify_output.py "$OUT"

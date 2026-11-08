@@ -5,8 +5,8 @@ Two sources:
   2. claude.ai data-export zips:     conversations.json inside each zip
 
 Usage:
-  python convert_claude.py code                    # local Claude Code transcripts
-  python convert_claude.py export <zip-or-dir> <account-label>
+  python convert_claude.py code [--out DIR]                    # local Claude Code transcripts
+  python convert_claude.py export <zip-or-dir> <label> [--out DIR]
 """
 import json, re, sys, zipfile
 from pathlib import Path
@@ -78,9 +78,9 @@ def convert_code_jsonl(path: Path, out_dir: Path):
     return write_md(out_dir, date or "undated", title, lines)
 
 
-def run_code():
+def run_code(out_root=OUT_ROOT):
     src = Path.home() / ".claude" / "projects"
-    out = OUT_ROOT / "claude-code"
+    out = Path(out_root) / "claude-code"
     count = 0
     for jl in src.rglob("*.jsonl"):
         if convert_code_jsonl(jl, out):
@@ -90,9 +90,9 @@ def run_code():
 
 # ---------- claude.ai export ----------
 
-def run_export(src, label):
+def run_export(src, label, out_root=OUT_ROOT):
     src = Path(src)
-    out = OUT_ROOT / "claude" / label
+    out = Path(out_root) / "claude" / label
     if src.suffix == ".zip":
         with zipfile.ZipFile(src) as z:
             name = next(n for n in z.namelist() if n.endswith("conversations.json"))
@@ -117,9 +117,11 @@ def run_export(src, label):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 2 and sys.argv[1] == "code":
-        run_code()
-    elif len(sys.argv) >= 4 and sys.argv[1] == "export":
-        run_export(sys.argv[2], sys.argv[3])
+    args = sys.argv[1:]
+    out_root = Path(args[args.index("--out") + 1]) if "--out" in args else OUT_ROOT
+    if args and args[0] == "code":
+        run_code(out_root)
+    elif len(args) >= 3 and args[0] == "export":
+        run_export(args[1], args[2], out_root)
     else:
         print(__doc__)

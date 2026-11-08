@@ -1,6 +1,6 @@
 """One-time promotion: copy the already-converted Claude Code transcripts
 and repo code-notes into G:\\My Drive\\SecondBrain\\00_Inbox, per the vault's
-own AGENTS.md contract (new captures land in Inbox; only Kaustubh promotes
+own AGENTS.md contract (new captures land in Inbox; only the vault owner promotes
 them onward). Adds valid YAML frontmatter to each file and regenerates
 00_Inbox/INDEX.md.
 
@@ -101,7 +101,7 @@ def promote_notes():
 
 def update_index(chat_entries, note_entries):
     lines = ["# 00_Inbox — Unprocessed Captures", "",
-             "_Unprocessed. Kaustubh promotes items from here into Projects/Areas/Resources._", ""]
+             "_Unprocessed. The vault owner promotes items from here into Projects/Areas/Resources._", ""]
     lines.append("## claude-code-sessions/")
     for name, title in chat_entries:
         lines.append(f"- [[claude-code-sessions/{name}]] — {title}")

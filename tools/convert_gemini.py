@@ -1,9 +1,9 @@
 """Convert Google Takeout 'Gemini Apps' + 'AI Mode' activity to markdown.
 
-Usage: python convert_gemini.py <takeout-zip-or-dir>
+Usage: python convert_gemini.py <takeout-zip-or-dir> [--out DIR]
 Looks for 'My Activity/Gemini Apps/MyActivity.html' and
 'My Activity/AI Mode/MyActivity.html' (or .json) and writes one markdown
-file per day of activity to E:\\SecondBrain\\chats\\gemini\\
+file per day of activity to <out>/ (default E:\\SecondBrain\\chats\\gemini).
 
 Each entry keeps the timestamp, the user's prompt, AND Gemini's full
 response text (Takeout embeds both in the activity HTML; formatting is
@@ -159,7 +159,7 @@ def render_entry(rec):
     return "\n".join(parts).rstrip() + "\n"
 
 
-def run(src):
+def run(src, out=OUT):
     files = find_activity_files(src)
     if not files:
         print("No Gemini/AI Mode activity file found in", src)
@@ -192,7 +192,7 @@ def run(src):
             continue
         by_day[rec["dt"].date().isoformat()].append(rec)
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for day in sorted(by_day):
         entries = sorted(by_day[day], key=lambda r: r["dt"])
         body = [f"# Gemini activity {day}", "",
@@ -201,15 +201,17 @@ def run(src):
             body.append(render_entry(rec))
             body.append("---")
             body.append("")
-        (OUT / f"{day}_gemini.md").write_text("\n".join(body), encoding="utf-8")
+        (out / f"{day}_gemini.md").write_text("\n".join(body), encoding="utf-8")
 
     dts = [r["dt"] for r in records if r["dt"]]
     span = f"{min(dts).date()} .. {max(dts).date()}" if dts else "n/a"
-    print(f"gemini: {len(records)} records ({len(by_day)} days, span {span}, {undated} undated) -> {OUT}")
+    print(f"gemini: {len(records)} records ({len(by_day)} days, span {span}, {undated} undated) -> {out}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    args = sys.argv[1:]
+    if not args:
         print(__doc__)
     else:
-        run(sys.argv[1])
+        out = Path(args[args.index("--out") + 1]) if "--out" in args else OUT
+        run(args[0], out)

@@ -16,14 +16,13 @@ from __future__ import annotations
 import asyncio
 import datetime
 import logging
-import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 # Add facecard repo for authenticated_client
-FACECARD_DIR = Path(r"C:\Users\Admin\GitHub\nano-banana-facecard")
+FACECARD_DIR = Path.home() / "GitHub" / "nano-banana-facecard"
 if str(FACECARD_DIR) not in sys.path:
     sys.path.insert(0, str(FACECARD_DIR))
 
@@ -41,7 +40,7 @@ FAIL_STATE = LOGS_DIR / "gemini_sync_failures.json"
 ALERT_AFTER = 3
 VAULT = Path(r"G:\My Drive\SecondBrain")
 ALERT_NOTE = VAULT / "00_Inbox" / "ALERT-gemini-sync-failing.md"
-BRAIN = Path(r"C:\Users\Admin\GitHub\agent-config\skills\second-brain\scripts\brain.py")
+BRAIN = Path.home() / "GitHub" / "agent-config" / "skills" / "second-brain" / "scripts" / "brain.py"
 
 
 def record_result(ok: bool, logger, reason: str = "") -> None:

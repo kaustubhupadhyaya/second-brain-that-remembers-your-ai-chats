@@ -1,12 +1,12 @@
 """Convert a ChatGPT data-export (zip or unpacked dir) to markdown.
 
-Usage: python convert_chatgpt.py <zip-or-dir> <account-label>
+Usage: python convert_chatgpt.py <zip-or-dir> <account-label> [--out DIR]
 Reads conversations.json, writes one .md per conversation to
-D:\\SecondBrain\\chats\\chatgpt\\<account-label>\\
+<out>/<account-label>/ (default E:\\SecondBrain\\chats\\chatgpt).
 """
 import json, sys, zipfile, datetime
 from pathlib import Path
-from convert_claude import slugify, write_md
+from convert_claude import write_md
 
 OUT_ROOT = Path(r"E:\SecondBrain\chats\chatgpt")
 
@@ -47,8 +47,8 @@ def ordered_messages(conv):
     return list(reversed(chain))
 
 
-def run(src, label):
-    out = OUT_ROOT / label
+def run(src, label, out_root=OUT_ROOT):
+    out = Path(out_root) / label
     count = 0
     for conv in load(src):
         title = conv.get("title") or "untitled"
@@ -73,7 +73,9 @@ def run(src, label):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    if len(args) < 2:
         print(__doc__)
     else:
-        run(sys.argv[1], sys.argv[2])
+        out_root = Path(args[args.index("--out") + 1]) if "--out" in args else OUT_ROOT
+        run(args[0], args[1], out_root)

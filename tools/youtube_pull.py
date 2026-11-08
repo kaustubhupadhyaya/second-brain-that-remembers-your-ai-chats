@@ -7,13 +7,13 @@ Usage:
                                                        # (covers SAVED playlists the API omits)
 
 Credentials: reads GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET from
-C:\\Users\\Admin\\.secrets\\creds.env ; token cached at .secrets\\youtube_token.json
+%USERPROFILE%\\.secrets\\creds.env ; token cached at .secrets\\youtube_token.json
 Requires: pip install google-api-python-client google-auth-oauthlib
 """
 import csv, json, sys
 from pathlib import Path
 
-SECRETS = Path(r"C:\Users\Admin\.secrets")
+SECRETS = Path.home() / ".secrets"
 OUT = Path(r"E:\SecondBrain\youtube")
 SCOPES = ["https://www.googleapis.com/auth/youtube.readonly"]
 

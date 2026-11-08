@@ -19,7 +19,6 @@ Same write_md/slugify pattern as convert_claude.py.
 """
 import json
 import sys
-from datetime import datetime
 from pathlib import Path
 
 OUT_DEFAULT = Path(r"C:\SecondBrainStaging\SecondBrain\chats\codex")

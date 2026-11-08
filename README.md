@@ -8,6 +8,45 @@ Since 2026-10-09 this repo is the canonical home of every vault tool (copies on 
 `C:\SecondBrainStaging\SecondBrain\_tools` are superseded). Note-filing, moving, indexing and the convention check
 live in the `second-brain` skill (`agent-config/skills/second-brain/scripts/brain.py`), which these tools call.
 
+## Architecture (ETL)
+
+Every converter is stdlib-only Python in `tools/`. It reads one local store or export, keeps the conversation text and
+minimal provenance, and writes one markdown note per conversation into a staging tree. Nothing calls a network API.
+
+### Inputs
+
+| Converter | Local source |
+|---|---|
+| `convert_codex.py` | `~/.codex/sessions/**/*.jsonl` |
+| `convert_claude.py code` | `~/.claude/projects/**/*.jsonl` |
+| `convert_claude.py export` | claude.ai export `conversations.json` |
+| `convert_chatgpt.py` | ChatGPT export `conversations.json` (zip or unpacked dir) |
+| `convert_gemini.py` | Google Takeout `My Activity/Gemini Apps` and `AI Mode` |
+| `convert_copilot_chat.py` | Cursor / VS Code `workspaceStorage/*/chatSessions/*.json` |
+| `convert_warp.py` | `warp.sqlite` (`ai_queries` + `ai_blocks`) |
+
+### Normalized schema
+
+Every converter emits the same shape:
+
+- one `.md` per conversation, named `YYYY-MM-DD_<slug>.md` (duplicates get `-2`, `-3`)
+- `# <title>`, then `_Date: ..._`, then an optional `_Source: ..._` provenance line
+- `**<Speaker>**:` before each turn, turns separated by a blank line
+- no YAML frontmatter; promotion into the vault adds `title/tags/created/updated/summary`
+
+Warp is the exception on content, not shape: its sqlite has no user prompts (server-side only), so each note records
+assistant text plus a compact tool trace.
+
+### Output
+
+`convert_*` writes a staging tree (`--out`; each script's default is its Windows staging path): `codex/`,
+`claude-code/`, `cursor/`, `vscode-copilot/`, `warp/`, `chatgpt/<label>/`, `claude/<label>/`, and `gemini/`. Then
+`promote_to_vault.py` / `promote_cloud_chats.py` add frontmatter, copy into `00_Inbox` and regenerate INDEX files.
+
+`fixtures/` holds one synthetic input per source and `fixtures/verify_output.py` checks the converted output end to
+end. `.github/workflows/converters.yml` runs the whole chain plus `ruff check .` on every push and pull request. No
+real chat content is in this repo.
+
 ## Scheduled tasks
 
 | Task | Runs | Does |
@@ -21,7 +60,7 @@ The Gemini sync stages on `E:\SecondBrain` when E: is attached and on `C:\Second
 log and failure counter are always `C:\SecondBrainStaging\_logs` (an unplugged E: once made it crash silently, 2026-10-21).
 The alert note needs the vault (G:) mounted; Google Drive for Desktop must be running for that.
 
-All four run through `C:\Users\Admin\bin\runhidden\runhidden.exe` (no console window; exit codes reach Task Scheduler).
+All four run through `%USERPROFILE%\bin\runhidden\runhidden.exe` (no console window; exit codes reach Task Scheduler).
 Personal data never goes in this repo: logs, harvester state (`.harvest_*`) and vault content are outside it or ignored.
 
 ## What is NOT in here (deliberate)

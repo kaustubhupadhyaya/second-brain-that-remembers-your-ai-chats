@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = [".ua", "brag-output"]
+
+[tool.ruff.lint]
+select = ["E", "F"]
+# The existing converters predate ruff; keep the safe lint set on and leave
+# these stylistic rules off rather than reformatting the whole tree.
+ignore = ["E401", "E402", "E501", "E702", "E741"]

@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "requesterUsername": "fixture",
+  "requests": [
+    {
+      "message": {"text": "cursor fixture prompt: how do I time a function?"},
+      "response": [
+        {"value": "Use time.perf_counter around the call and subtract the readings."}
+      ]
+    }
+  ]
+}
