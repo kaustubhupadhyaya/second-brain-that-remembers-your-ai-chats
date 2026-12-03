@@ -21,6 +21,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Hang guard (25 Nov 2026): since 9 Nov the Gemini cookies are expired and a run then blocks while it tries to refresh them;
+# every hourly run left one python.exe behind (95 of them, 1.8 GB). A run still alive after 10 minutes ends itself with exit 3.
+# A normal run takes about 20 seconds. GEMINI_HANG_GUARD_SECONDS overrides the limit (used to test the guard).
+import os as _hang_os
+import threading as _hang_threading
+_hang_timer = _hang_threading.Timer(float(_hang_os.environ.get("GEMINI_HANG_GUARD_SECONDS", "600")), lambda: _hang_os._exit(3))
+_hang_timer.daemon = True
+_hang_timer.start()
+
 # Add facecard repo for authenticated_client
 FACECARD_DIR = Path.home() / "GitHub" / "nano-banana-facecard"
 if str(FACECARD_DIR) not in sys.path:
