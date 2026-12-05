@@ -1,4 +1,4 @@
-# second-brain-toolkit
+# second-brain-that-remembers-your-ai-chats
 
 Code for the second-brain vault (`G:\My Drive\SecondBrain`). The plan of record is in the vault:
 `10_Projects\second-brain-consolidation\plan-v3.md`, with status in `goal-tracker.md`. Lives under the GitHub root
